@@ -43,8 +43,42 @@ function getAllParticipants() {
     return participants;
 }
 
+// ---------- Sessions ----------
+
+// creates a new session and adds it to its participant
+// index.js already checked that the participant exists
+function addSession(participantId) {
+    const session = {
+        sessionId: nextSessionId,
+        participantId: participantId,
+        rounds: [],      // no rounds played yet
+        startTime: null, // no rounds yet so no times
+        endTime: null
+    };
+    nextSessionId++;
+    sessions.push(session);
+
+    // adds the session id to the participant's list
+    const participant = findParticipant(participantId);
+    participant.sessions.push(session.sessionId);
+
+    return session;
+}
+
+// finds a session by id, returns null if it doesn't exist
+function findSession(sessionId) {
+    for (const session of sessions) {
+        if (session.sessionId === sessionId) {
+            return session;
+        }
+    }
+    return null;
+}
+
 module.exports = {
     addParticipant,
     findParticipant,
-    getAllParticipants
+    getAllParticipants,
+    addSession,
+    findSession
 };

@@ -19,6 +19,11 @@ function isNonNegativeInteger(value) {
     return Number.isInteger(value) && value >= 0;
 }
 
+// checks for whole numbers 1 or bigger since ids start at 1
+function isPositiveInteger(value) {
+    return Number.isInteger(value) && value > 0;
+}
+
 // checks if a character is an uppercase letter
 // uppercase letters change when lowercased ("A" -> "a"), lowercase letters and symbols don't
 function isUppercaseLetter(char) {
@@ -77,6 +82,25 @@ function validateParticipant(body) {
     return errors;
 }
 
+// ---------- Session ----------
+
+// checks the body sent to POST /session
+// only checks the format, index.js checks if the participant exists
+function validateSession(body) {
+    const errors = [];
+
+    if (!isObject(body)) {
+        errors.push("Request body must be a JSON object");
+        return errors;
+    }
+
+    if (!isPositiveInteger(body.participantId)) {
+        errors.push("participantId must be a positive whole number");
+    }
+    return errors;
+}
+
 module.exports = {
-    validateParticipant
+    validateParticipant,
+    validateSession
 };

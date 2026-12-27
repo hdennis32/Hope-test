@@ -16,6 +16,7 @@ app.get("/foo", function (req, res) {
 // status codes used below
 //   201 = created
 //   400 = the data sent was bad
+//   404 = the participant or session it points to doesn't exist
 
 // POST /participant
 // saves a new participant if the data is valid
@@ -28,6 +29,25 @@ app.post("/participant", function (req, res) {
     // only uses the fields we need so nobody can send their own id or sessions
     const participant = data.addParticipant(req.body.name, req.body.age, req.body.language);
     return res.status(201).json(participant);
+});
+
+// POST /session
+// saves a new session for a participant that exists
+app.post("/session", function (req, res) {
+    const errors = validation.validateSession(req.body);
+    if (errors.length > 0) {
+        return res.status(400).json({ errors: errors });
+    }
+
+    // checks that the participant exists
+    const participantId = req.body.participantId;
+    if (data.findParticipant(participantId) === null) {
+        return res.status(404).json({ errors: ["participant " + participantId + " does not exist"] });
+    }
+
+    // also adds the session to the participant
+    const session = data.addSession(participantId);
+    return res.status(201).json(session);
 });
 
 app.listen(PORT, () => console.log(`Local server is listening on port ${PORT}`));
