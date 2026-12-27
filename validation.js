@@ -141,9 +141,26 @@ function roundsOverlap(roundA, roundB) {
     return roundA.startTime < roundB.endTime && roundB.startTime < roundA.endTime;
 }
 
+// ---------- Page ----------
+
+// checks if the text is only digits like "0", "2", or "15"
+// used for the page number since it comes in as text
+function isAllDigits(text) {
+    if (text === "") {
+        return false;
+    }
+    for (const char of text) {
+        if (char < "0" || char > "9") {
+            return false;
+        }
+    }
+    return true;
+}
+
 module.exports = {
     validateParticipant,
     validateSession,
     validateRound,
-    roundsOverlap
+    roundsOverlap,
+    isAllDigits
 };

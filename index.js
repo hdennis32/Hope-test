@@ -5,6 +5,7 @@ const app = express();
 // our own files
 const data = require("./data");
 const validation = require("./validation");
+const profiles = require("./profiles");
 
 app.use(express.json());
 
@@ -75,6 +76,18 @@ app.post("/round", function (req, res) {
     // also updates the session's rounds, startTime, and endTime
     const round = data.addRound(sessionId, req.body.score, req.body.startTime, req.body.endTime);
     return res.status(201).json(round);
+});
+
+// GET /participant/profiles/:page
+// returns 5 participant profiles per page
+app.get("/participant/profiles/:page", function (req, res) {
+    // page comes in as text like "2", so checks it's only digits then turns it into a number
+    if (!validation.isAllDigits(req.params.page)) {
+        return res.status(400).json({ errors: ["page must be a non-negative whole number"] });
+    }
+    const page = Number(req.params.page);
+
+    return res.status(200).json(profiles.getProfilesPage(page));
 });
 
 app.listen(PORT, () => console.log(`Local server is listening on port ${PORT}`));
