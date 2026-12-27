@@ -90,4 +90,19 @@ app.get("/participant/profiles/:page", function (req, res) {
     return res.status(200).json(profiles.getProfilesPage(page));
 });
 
+// sends back a 404 if no route above matched
+app.use(function (req, res) {
+    res.status(404).json({ errors: ["Not found"] });
+});
+
+// catches broken JSON and sends back a 400 instead of an error page
+// express knows this is an error handler because it has 4 parameters
+app.use(function (err, req, res, next) {
+    if (err.type === "entity.parse.failed") {
+        return res.status(400).json({ errors: ["Request body must be valid JSON"] });
+    }
+    console.error(err);
+    return res.status(500).json({ errors: ["Something went wrong on the server"] });
+});
+
 app.listen(PORT, () => console.log(`Local server is listening on port ${PORT}`));
