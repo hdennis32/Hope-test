@@ -17,6 +17,7 @@ app.get("/foo", function (req, res) {
 //   201 = created
 //   400 = the data sent was bad
 //   404 = the participant or session it points to doesn't exist
+//   409 = the data is fine but it clashes with what's already saved
 
 // POST /participant
 // saves a new participant if the data is valid
@@ -48,6 +49,32 @@ app.post("/session", function (req, res) {
     // also adds the session to the participant
     const session = data.addSession(participantId);
     return res.status(201).json(session);
+});
+
+// POST /round
+// saves a new round for a session that exists
+app.post("/round", function (req, res) {
+    const errors = validation.validateRound(req.body);
+    if (errors.length > 0) {
+        return res.status(400).json({ errors: errors });
+    }
+
+    // checks that the session exists
+    const sessionId = req.body.sessionId;
+    if (data.findSession(sessionId) === null) {
+        return res.status(404).json({ errors: ["session " + sessionId + " does not exist"] });
+    }
+
+    // makes sure the new round doesn't overlap any round already in this session
+    for (const otherRound of data.getRoundsForSession(sessionId)) {
+        if (validation.roundsOverlap(req.body, otherRound)) {
+            return res.status(409).json({ errors: ["round overlaps with round " + otherRound.roundId] });
+        }
+    }
+
+    // also updates the session's rounds, startTime, and endTime
+    const round = data.addRound(sessionId, req.body.score, req.body.startTime, req.body.endTime);
+    return res.status(201).json(round);
 });
 
 app.listen(PORT, () => console.log(`Local server is listening on port ${PORT}`));

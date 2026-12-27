@@ -100,7 +100,50 @@ function validateSession(body) {
     return errors;
 }
 
+// ---------- Round ----------
+
+// checks the body sent to POST /round
+// index.js checks if the session exists and if the round overlaps
+function validateRound(body) {
+    const errors = [];
+
+    if (!isObject(body)) {
+        errors.push("Request body must be a JSON object");
+        return errors;
+    }
+
+    if (!isPositiveInteger(body.sessionId)) {
+        errors.push("sessionId must be a positive whole number");
+    }
+    if (!isNonNegativeInteger(body.score)) {
+        errors.push("score must be a non-negative whole number");
+    }
+
+    const startIsValid = isNonNegativeInteger(body.startTime);
+    const endIsValid = isNonNegativeInteger(body.endTime);
+    if (!startIsValid) {
+        errors.push("startTime must be a non-negative whole number");
+    }
+    if (!endIsValid) {
+        errors.push("endTime must be a non-negative whole number");
+    }
+    // only compares the times if both are valid numbers
+    if (startIsValid && endIsValid && body.endTime <= body.startTime) {
+        errors.push("endTime must be after startTime");
+    }
+    return errors;
+}
+
+// checks if two rounds share any time
+// ex: 100-200 and 150-250 overlap
+// ending at 200 and starting at 200 is back-to-back, not an overlap
+function roundsOverlap(roundA, roundB) {
+    return roundA.startTime < roundB.endTime && roundB.startTime < roundA.endTime;
+}
+
 module.exports = {
     validateParticipant,
-    validateSession
+    validateSession,
+    validateRound,
+    roundsOverlap
 };

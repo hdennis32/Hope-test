@@ -75,10 +75,55 @@ function findSession(sessionId) {
     return null;
 }
 
+// ---------- Rounds ----------
+
+// creates a new round and updates its session
+// index.js already checked the session exists and there's no overlap
+function addRound(sessionId, score, startTime, endTime) {
+    const round = {
+        roundId: nextRoundId,
+        sessionId: sessionId,
+        score: score,
+        startTime: startTime,
+        endTime: endTime
+    };
+    nextRoundId++;
+    rounds.push(round);
+
+    // adds the round id to its session
+    const session = findSession(sessionId);
+    session.rounds.push(round.roundId);
+
+    // updates the session times
+    // session starts at its earliest round and ends at its latest round
+    // rounds can come in any order so both get checked every time
+    if (session.startTime === null || startTime < session.startTime) {
+        session.startTime = startTime;
+    }
+    if (session.endTime === null || endTime > session.endTime) {
+        session.endTime = endTime;
+    }
+
+    return round;
+}
+
+// gets all the rounds in a session
+function getRoundsForSession(sessionId) {
+    const result = [];
+    for (const round of rounds) {
+        if (round.sessionId === sessionId) {
+            result.push(round);
+        }
+    }
+    return result;
+}
+
 module.exports = {
     addParticipant,
     findParticipant,
     getAllParticipants,
     addSession,
-    findSession
+    findSession,
+    addRound,
+    getRoundsForSession
 };
